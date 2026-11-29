@@ -1,6 +1,6 @@
 {
   "name": "@franpts2/agent-commands",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Install prompt commands for OpenCode, Claude Code, and Codex.",
   "license": "MIT",
   "author": "franpts2",

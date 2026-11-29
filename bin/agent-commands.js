@@ -5,8 +5,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { pick } = require('../lib/picker');
-const { version: VERSION } = require('../package.json');
+const { pick, CancelledError } = require('../lib/picker');
+const { active, detail, failure, info, step } = require('../lib/ui');
+const { version: VERSION, name: PACKAGE_NAME } = require('../package.json');
 
 const MARKER = 'agent-docs-commands:managed';
 const AGENTS = ['opencode', 'claude', 'codex'];
@@ -17,9 +18,9 @@ class UsageError extends Error {}
 
 function printUsage(write = console.log) {
     write(`Usage:
-  npx @franpts2/agent-commands@latest add [source] [options]
-  npx @franpts2/agent-commands@latest list
-  npx @franpts2/agent-commands@latest remove [options]
+  npx ${PACKAGE_NAME}@latest add [source] [options]
+  npx ${PACKAGE_NAME}@latest list
+  npx ${PACKAGE_NAME}@latest remove [options]
 
 Install prompt commands for OpenCode, Claude Code, and Codex.
 
@@ -38,11 +39,11 @@ Options:
   -v, --version            Show the version
 
 Examples:
-  npx @franpts2/agent-commands@latest add
-  npx @franpts2/agent-commands@latest add --agent claude --all
-  npx @franpts2/agent-commands@latest add --commands read-docs,write-doc
-  npx @franpts2/agent-commands@latest add franpts2/agent-docs-commands
-  npx @franpts2/agent-commands@latest remove --agent opencode
+  npx ${PACKAGE_NAME}@latest add
+  npx ${PACKAGE_NAME}@latest add --agent claude --all
+  npx ${PACKAGE_NAME}@latest add --commands read-docs,write-doc
+  npx ${PACKAGE_NAME}@latest add franpts2/agent-docs-commands
+  npx ${PACKAGE_NAME}@latest remove --agent opencode
 `);
 }
 
@@ -174,6 +175,38 @@ function listCommands(sourceDir) {
         .sort();
 }
 
+function readDescription(file) {
+    let text;
+    try {
+        text = fs.readFileSync(file, 'utf8');
+    } catch {
+        return '';
+    }
+
+    const frontMatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+    if (!frontMatter) {
+        return '';
+    }
+
+    for (const line of frontMatter[1].split(/\r?\n/)) {
+        if (/^description\s*:/.test(line)) {
+            return line
+                .replace(/^description\s*:/, '')
+                .trim()
+                .replace(/^["']|["']$/g, '');
+        }
+    }
+
+    return '';
+}
+
+function commandCatalog(sourceDir) {
+    return listCommands(sourceDir).map((name) => ({
+        name,
+        description: readDescription(path.join(sourceDir, `${name}.md`)),
+    }));
+}
+
 function lstatOrNull(file) {
     try {
         return fs.lstatSync(file);
@@ -193,13 +226,15 @@ function isManaged(file) {
     }
 }
 
-function installCommands({ sourceDir, names, agents, env = process.env, log = console.log, error = console.error }) {
+function installCommands({ sourceDir, names, agents, env = process.env, error = console.error }) {
     let installed = 0;
     let refused = 0;
+    const byAgent = {};
 
     for (const agent of agents) {
         const dir = commandDir(agent, env);
         fs.mkdirSync(dir, { recursive: true });
+        let agentInstalled = 0;
 
         for (const name of names) {
             const source = path.join(sourceDir, `${name}.md`);
@@ -222,19 +257,23 @@ function installCommands({ sourceDir, names, agents, env = process.env, log = co
 
             fs.copyFileSync(source, destination);
             fs.chmodSync(destination, 0o644);
-            log(`Installed ${agent} command: ${destination}`);
+            agentInstalled += 1;
             installed += 1;
         }
+
+        byAgent[agent] = agentInstalled;
     }
 
-    return { installed, refused };
+    return { installed, refused, byAgent };
 }
 
-function removeCommands({ names, agents, env = process.env, log = console.log }) {
+function removeCommands({ names, agents, env = process.env }) {
     let removed = 0;
+    const byAgent = {};
 
     for (const agent of agents) {
         const dir = commandDir(agent, env);
+        let agentRemoved = 0;
 
         for (const name of names) {
             const file = path.join(dir, `${name}.md`);
@@ -245,16 +284,18 @@ function removeCommands({ names, agents, env = process.env, log = console.log })
             }
 
             fs.unlinkSync(file);
-            log(`Removed ${agent} command: ${file}`);
+            agentRemoved += 1;
             removed += 1;
         }
+
+        byAgent[agent] = agentRemoved;
     }
 
-    return removed;
+    return { removed, byAgent };
 }
 
-function installedCommands(agents, env = process.env) {
-    const names = new Set();
+function installedCatalog(agents, env = process.env) {
+    const files = new Map();
 
     for (const agent of agents) {
         const dir = commandDir(agent, env);
@@ -266,28 +307,47 @@ function installedCommands(agents, env = process.env) {
             if (!entry.isFile() || !entry.name.endsWith('.md')) {
                 continue;
             }
+            const name = entry.name.slice(0, -3);
             const file = path.join(dir, entry.name);
-            if (isManaged(file)) {
-                names.add(entry.name.slice(0, -3));
+            if (!files.has(name) && isManaged(file)) {
+                files.set(name, file);
             }
         }
     }
 
-    return [...names].sort();
+    return [...files.entries()]
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([name, file]) => ({ name, description: readDescription(file) }));
+}
+
+function installedCommands(agents, env = process.env) {
+    return installedCatalog(agents, env).map((item) => item.name);
+}
+
+function sourceLabel(source) {
+    if (!source) {
+        return `bundled ${PACKAGE_NAME}`;
+    }
+    const local = path.resolve(source);
+    if (fs.existsSync(local)) {
+        return local;
+    }
+    if (/^[\w.-]+\/[\w.-]+$/.test(source)) {
+        return `https://github.com/${source}.git`;
+    }
+    return source;
 }
 
 function resolveSource(source, tempDirs) {
     if (!source) {
-        return bundledSource();
+        return { dir: bundledSource(), cloned: false };
     }
 
     const local = path.resolve(source);
     if (fs.existsSync(local) && fs.statSync(local).isDirectory()) {
         const nested = path.join(local, 'commands');
-        if (fs.existsSync(nested) && fs.statSync(nested).isDirectory()) {
-            return nested;
-        }
-        return local;
+        const dir = fs.existsSync(nested) && fs.statSync(nested).isDirectory() ? nested : local;
+        return { dir, cloned: false };
     }
 
     let url;
@@ -302,12 +362,13 @@ function resolveSource(source, tempDirs) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-commands-'));
     tempDirs.push(dir);
 
-    const result = spawnSync('git', ['clone', '--depth', '1', url, dir], { stdio: 'inherit' });
+    const result = spawnSync('git', ['clone', '--depth', '1', url, dir], { encoding: 'utf8' });
     if (result.error) {
         throw new Error(`Could not run git: ${result.error.message}`);
     }
     if (result.status !== 0) {
-        throw new Error(`git clone failed: ${url}`);
+        const detail = (result.stderr || '').trim();
+        throw new Error(detail ? `git clone failed: ${detail}` : `git clone failed: ${url}`);
     }
 
     const commandsDir = path.join(dir, 'commands');
@@ -315,7 +376,7 @@ function resolveSource(source, tempDirs) {
         throw new Error(`No commands/ directory in ${source}`);
     }
 
-    return commandsDir;
+    return { dir: commandsDir, cloned: true };
 }
 
 function cleanupTempDirs(tempDirs) {
@@ -348,17 +409,40 @@ function validateCommandNames(names) {
     }
 }
 
+function plural(count, singular, pluralForm) {
+    return count === 1 ? singular : pluralForm;
+}
+
 async function runAdd(args) {
     const agents = resolveAgents(args.agents);
     const tempDirs = [];
 
     try {
-        const sourceDir = resolveSource(args.source, tempDirs);
-        const available = listCommands(sourceDir);
-
-        if (available.length === 0) {
-            throw new Error(`No commands found in ${sourceDir}`);
+        step(`Source: ${sourceLabel(args.source)}`);
+        const source = resolveSource(args.source, tempDirs);
+        if (source.cloned) {
+            step('Repository cloned');
         }
+
+        const catalog = commandCatalog(source.dir);
+        const available = catalog.map((item) => item.name);
+        if (available.length === 0) {
+            throw new Error(`No commands found in ${source.dir}`);
+        }
+        step(`Found ${available.length} ${plural(available.length, 'command', 'commands')}`);
+
+        const choose = async (preselected) => {
+            active('Select commands to install');
+            try {
+                return await pick(catalog, preselected, 'Select commands to install');
+            } catch (error) {
+                if (error instanceof CancelledError) {
+                    failure('Installation cancelled.');
+                    return null;
+                }
+                throw error;
+            }
+        };
 
         let names;
         if (args.commands.length > 0) {
@@ -368,25 +452,50 @@ async function runAdd(args) {
                 throw new UsageError(`Unknown command: ${[...new Set(unknown)].join(', ')}`);
             }
             if (args.pick) {
-                names = await pick(available, args.commands, 'Select commands to install');
+                names = await choose(args.commands);
+                if (names === null) {
+                    return 130;
+                }
             } else {
                 names = [...new Set(args.commands)];
             }
         } else if (args.all) {
             names = available;
         } else if (isInteractive()) {
-            names = await pick(available);
+            names = await choose([]);
+            if (names === null) {
+                return 130;
+            }
         } else {
             throw new UsageError('Pass --all or --commands when not running in a terminal.');
         }
 
         if (names.length === 0) {
-            console.log('No commands selected; nothing to install.');
+            failure('No commands selected; nothing to install.');
             return 0;
         }
 
-        const { refused } = installCommands({ sourceDir, names, agents });
-        return refused > 0 ? 1 : 0;
+        step(`Selected ${names.length} of ${available.length} commands`);
+
+        const result = installCommands({ sourceDir: source.dir, names, agents });
+        for (const agent of agents) {
+            const count = result.byAgent[agent] || 0;
+            if (count > 0) {
+                step(`Installed ${count} ${plural(count, 'command', 'commands')} for ${agent}`);
+                detail(commandDir(agent));
+            }
+        }
+        if (result.refused > 0) {
+            failure(
+                `${result.refused} ${plural(result.refused, 'file was', 'files were')} left unchanged.`
+            );
+            return 1;
+        }
+        if (result.installed > 0) {
+            info(`Restart ${agents.join(', ')} to reload commands.`);
+        }
+
+        return 0;
     } finally {
         cleanupTempDirs(tempDirs);
     }
@@ -394,13 +503,31 @@ async function runAdd(args) {
 
 async function runRemove(args) {
     const agents = resolveAgents(args.agents);
-    const installed = installedCommands(agents);
+    const catalog = installedCatalog(agents);
+    const installed = catalog.map((item) => item.name);
+    step(`Found ${installed.length} installed ${plural(installed.length, 'command', 'commands')}`);
+
+    const choose = async (preselected) => {
+        active('Select commands to remove');
+        try {
+            return await pick(catalog, preselected, 'Select commands to remove', false);
+        } catch (error) {
+            if (error instanceof CancelledError) {
+                failure('Removal cancelled.');
+                return null;
+            }
+            throw error;
+        }
+    };
 
     let names;
     if (args.commands.length > 0) {
         validateCommandNames(args.commands);
         if (args.pick) {
-            names = await pick(installed, args.commands, 'Select commands to remove', false);
+            names = await choose(args.commands);
+            if (names === null) {
+                return 130;
+            }
         } else {
             names = [...new Set(args.commands)];
         }
@@ -408,20 +535,34 @@ async function runRemove(args) {
         names = installed;
     } else if (isInteractive()) {
         if (installed.length === 0) {
-            console.log('No managed commands are installed.');
+            step('No managed commands are installed.');
             return 0;
         }
-        names = await pick(installed, [], 'Select commands to remove', false);
+        names = await choose([]);
+        if (names === null) {
+            return 130;
+        }
     } else {
         throw new UsageError('Pass --all or --commands when not running in a terminal.');
     }
 
     if (names.length === 0) {
-        console.log('No commands selected; nothing to remove.');
+        failure('No commands selected; nothing to remove.');
         return 0;
     }
 
-    removeCommands({ names, agents });
+    const result = removeCommands({ names, agents });
+    for (const agent of agents) {
+        const count = result.byAgent[agent] || 0;
+        if (count > 0) {
+            step(`Removed ${count} ${plural(count, 'command', 'commands')} for ${agent}`);
+            detail(commandDir(agent));
+        }
+    }
+    if (result.removed > 0) {
+        info(`Restart ${agents.join(', ')} to drop the removed commands.`);
+    }
+
     return 0;
 }
 
@@ -493,13 +634,17 @@ module.exports = {
     UsageError,
     bundledSource,
     cleanupTempDirs,
+    commandCatalog,
     commandDir,
     installCommands,
+    installedCatalog,
     installedCommands,
     isManaged,
     listCommands,
     main,
     parseArgs,
+    readDescription,
     removeCommands,
     resolveSource,
+    sourceLabel,
 };

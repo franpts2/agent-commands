@@ -3,7 +3,7 @@
 set -eu
 
 MARKER='agent-docs-commands:managed'
-DEFAULT_COMMANDS='amend-push link-docs make-commits plan-commits prune-tests read-docs suggest-mr-description thermo-nuclear-code-quality-review write-doc'
+DEFAULT_COMMANDS='amend-push link-docs make-commits plan-commits prune-tests read-docs suggest-mr-description write-doc'
 
 TARGETS=''
 REQUESTED=''

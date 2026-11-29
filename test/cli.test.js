@@ -9,12 +9,16 @@ const path = require('node:path');
 const {
     MARKER,
     parseArgs,
+    commandCatalog,
     commandDir,
-    listCommands,
     installCommands,
-    removeCommands,
+    installedCatalog,
     installedCommands,
+    listCommands,
+    readDescription,
+    removeCommands,
 } = require('../bin/agent-commands');
+const { wrapText } = require('../lib/picker');
 
 const tempDirs = [];
 
@@ -34,8 +38,11 @@ function tempDir(prefix) {
     return dir;
 }
 
-function writeCommand(dir, name) {
-    fs.writeFileSync(path.join(dir, `${name}.md`), `<!-- ${MARKER} -->\n# ${name}\n`);
+function writeCommand(dir, name, description = `Description for ${name}`) {
+    fs.writeFileSync(
+        path.join(dir, `${name}.md`),
+        `---\ndescription: ${description}\n---\n\n<!-- ${MARKER} -->\n# ${name}\n`
+    );
 }
 
 function quietEnv(home) {
@@ -49,6 +56,29 @@ test('listCommands returns sorted Markdown command names', () => {
     fs.writeFileSync(path.join(dir, 'ignore.txt'), 'not a command');
 
     assert.deepEqual(listCommands(dir), ['read-docs', 'write-doc']);
+});
+
+test('readDescription reads the YAML front matter description', () => {
+    const dir = tempDir('agent-commands-description-');
+    const file = path.join(dir, 'read-docs.md');
+    fs.writeFileSync(file, '---\ndescription: Read relevant notes.\n---\n\nbody\n');
+
+    assert.equal(readDescription(file), 'Read relevant notes.');
+});
+
+test('commandCatalog pairs names with descriptions', () => {
+    const dir = tempDir('agent-commands-catalog-');
+    writeCommand(dir, 'read-docs', 'Read notes.');
+    writeCommand(dir, 'write-doc', 'Write notes.');
+
+    assert.deepEqual(commandCatalog(dir), [
+        { name: 'read-docs', description: 'Read notes.' },
+        { name: 'write-doc', description: 'Write notes.' },
+    ]);
+});
+
+test('wrapText wraps descriptions to a fixed width', () => {
+    assert.deepEqual(wrapText('one two three four', 10), ['one two', 'three four']);
 });
 
 test('parseArgs reads add options', () => {
@@ -164,14 +194,14 @@ test('removeCommands removes managed files only', () => {
 
     fs.writeFileSync(path.join(dir, 'write-doc.md'), 'user-owned\n');
 
-    const removed = removeCommands({
+    const result = removeCommands({
         names: ['read-docs', 'write-doc'],
         agents: ['opencode'],
         env,
-        log: () => {},
     });
 
-    assert.equal(removed, 1);
+    assert.equal(result.removed, 1);
+    assert.equal(result.byAgent.opencode, 1);
     assert.ok(!fs.existsSync(path.join(dir, 'read-docs.md')));
     assert.ok(fs.existsSync(path.join(dir, 'write-doc.md')));
 });
@@ -201,5 +231,23 @@ test('installedCommands lists managed commands across agents', () => {
     assert.deepEqual(installedCommands(['opencode', 'claude'], env), [
         'make-commits',
         'read-docs',
+    ]);
+});
+
+test('installedCatalog reads descriptions from installed files', () => {
+    const source = tempDir('agent-commands-source-');
+    writeCommand(source, 'read-docs', 'Read notes.');
+    const home = tempDir('agent-commands-home-');
+    const env = quietEnv(home);
+
+    installCommands({
+        sourceDir: source,
+        names: ['read-docs'],
+        agents: ['opencode'],
+        env,
+    });
+
+    assert.deepEqual(installedCatalog(['opencode'], env), [
+        { name: 'read-docs', description: 'Read notes.' },
     ]);
 });

@@ -27,7 +27,8 @@ Thanks for improving Agent Docs Commands.
 
 - Keep one command per file in `commands/<name>.md`. The file name is the
   command name that users type.
-- Keep the YAML front matter with a short `description`.
+- Keep the YAML front matter with a short `description`. Both pickers show it,
+  so keep it to one clear sentence.
 - Keep the `<!-- agent-docs-commands:managed -->` marker. The installer and
   uninstaller depend on it to avoid touching user-owned files.
 - Keep an `<arguments>` block containing `$ARGUMENTS` so every supported agent

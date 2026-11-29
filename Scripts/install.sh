@@ -12,13 +12,44 @@ NL='
 '
 BOLD=$(printf '\033[1m')
 DIM=$(printf '\033[2m')
-REVERSE=$(printf '\033[7m')
 RESET=$(printf '\033[0m')
+GREEN=$(printf '\033[32m')
+
+case "${COLORTERM:-}" in
+    truecolor|24bit)
+        ACCENT=$(printf '\033[38;2;217;119;87m')
+        CURSOR=$(printf '\033[1;30;48;2;217;119;87m')
+        ;;
+    *)
+        case "${TERM:-}" in
+            *256color*)
+                ACCENT=$(printf '\033[38;5;173m')
+                CURSOR=$(printf '\033[1;30;48;5;173m')
+                ;;
+            *)
+                ACCENT=$(printf '\033[33m')
+                CURSOR=$(printf '\033[1;30;43m')
+                ;;
+        esac
+        ;;
+esac
+BOLD_ACCENT="${BOLD}${ACCENT}"
+
 CLEAR_LINE=$(printf '\r\033[K')
 CLEAR_SCREEN=$(printf '\033[2J')
 HOME_CURSOR=$(printf '\033[H')
 ALT_ON=$(printf '\033[?1049h')
 ALT_OFF=$(printf '\033[?1049l')
+
+if [ -n "${NO_COLOR:-}" ] || [ "${TERM:-}" = dumb ]; then
+    BOLD=''
+    DIM=''
+    RESET=''
+    GREEN=''
+    ACCENT=''
+    BOLD_ACCENT=''
+    CURSOR=''
+fi
 
 TARGETS=''
 REQUESTED=''
@@ -86,6 +117,15 @@ load_available() {
 
 command_at() {
     printf '%s\n' "$AVAILABLE" | sed -n "${1}p"
+}
+
+command_description() {
+    awk '
+        { sub(/\r$/, "") }
+        NR == 1 && $0 == "---" { in_front = 1; next }
+        in_front && $0 == "---" { exit }
+        in_front && sub(/^description:[[:space:]]*/, "") { print; exit }
+    ' "$COMMANDS_DIR/$1.md"
 }
 
 require_known_command() {
@@ -187,12 +227,12 @@ read_byte() {
 
 render_frame() {
     printf '%s%s' "$CLEAR_SCREEN" "$HOME_CURSOR"
-    printf '%s\n' "${BOLD}Agent Commands${RESET}"
+    printf '%s\n' "${BOLD_ACCENT}Agent Commands${RESET}"
     printf '%s%s\n' \
         "${DIM}Select commands to install${RESET}                    " \
-        "${BOLD}${SELECTED_TOTAL}/${TOTAL}${RESET}"
+        "${GREEN}${SELECTED_TOTAL}/${TOTAL}${RESET}"
     printf '%s\n' "${DIM}↑/↓ or j/k move · space toggle · a all · n none · enter confirm · q cancel${RESET}"
-    printf '%s\n' "${DIM}────────────────────────────────────────────────────${RESET}"
+    printf '%s\n' "${DIM}${ACCENT}────────────────────────────────────────────────────${RESET}"
 
     if [ "$SELECTED_TOTAL" -eq "$TOTAL" ] && [ "$TOTAL" -gt 0 ]; then
         all_mark='x'
@@ -201,9 +241,14 @@ render_frame() {
     fi
     if [ "$cursor" -eq 0 ]; then
         printf '%s> [%s] Select all (%s/%s)%s\n' \
-            "$REVERSE" "$all_mark" "$SELECTED_TOTAL" "$TOTAL" "$RESET"
+            "$CURSOR" "$all_mark" "$SELECTED_TOTAL" "$TOTAL" "$RESET"
     else
-        printf '  [%s] Select all (%s/%s)\n' "$all_mark" "$SELECTED_TOTAL" "$TOTAL"
+        if [ "$all_mark" = 'x' ]; then
+            all_mark_display="${GREEN}[x]${RESET}"
+        else
+            all_mark_display="${DIM}[ ]${RESET}"
+        fi
+        printf '  %s Select all (%s/%s)\n' "$all_mark_display" "$SELECTED_TOTAL" "$TOTAL"
     fi
 
     selection_index=1
@@ -215,21 +260,41 @@ render_frame() {
         fi
         selected_name=$(command_at "$selection_index")
         if [ "$selection_index" -eq "$cursor" ]; then
-            printf '%s> [%s] %s%s\n' "$REVERSE" "$mark" "$selected_name" "$RESET"
+            printf '%s> [%s] %s%s\n' "$CURSOR" "$mark" "$selected_name" "$RESET"
         else
-            printf '  [%s] %s\n' "$mark" "$selected_name"
+            if [ "$mark" = 'x' ]; then
+                mark_display="${GREEN}[x]${RESET}"
+            else
+                mark_display="${DIM}[ ]${RESET}"
+            fi
+            printf '  %s %s\n' "$mark_display" "$selected_name"
         fi
         selection_index=$((selection_index + 1))
     done
 
-    printf '%s\n' "${DIM}────────────────────────────────────────────────────${RESET}"
+    printf '%s\n' "${DIM}${ACCENT}────────────────────────────────────────────────────${RESET}"
+    printf '\n%s\n' "${BOLD_ACCENT}Description${RESET}"
+
+    description_width=${COLUMNS:-80}
+    case "$description_width" in
+        ''|*[!0-9]*) description_width=80 ;;
+    esac
 
     if [ "$cursor" -gt 0 ]; then
         hovered_name=$(command_at "$cursor")
-        if is_documentation_command "$hovered_name"; then
-            printf '\n'
-            printf '%s\n' "${DIM}Tip: link-docs, read-docs, and write-doc work together as the documentation set.${RESET}"
+        hovered_description=$(command_description "$hovered_name")
+        if [ -n "$hovered_description" ]; then
+            printf '%s\n' "$hovered_description" | \
+                fold -s -w "$description_width" | \
+                sed 's/[[:space:]]*$//'
+        else
+            printf '%s\n' "${DIM}No description.${RESET}"
         fi
+        if is_documentation_command "$hovered_name"; then
+            printf '%s\n' "${ACCENT}Part of the documentation set: link-docs, read-docs, write-doc.${RESET}"
+        fi
+    else
+        printf '%s\n' "Install every available command."
     fi
 }
 

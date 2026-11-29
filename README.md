@@ -31,7 +31,6 @@ The command files instruct the selected coding agent how to behave. Safety const
 | `/plan-commits <task>` | Plan an issue or task as a series of small conventional commits and build it one step at a time. |
 | `/suggest-mr-description [concise] [--apply]` | Draft a description for the current branch's MR/PR, optionally applying it. |
 | `/prune-tests [feature scope]` | Remove redundant or unnecessary tests from the current feature without weakening meaningful coverage. |
-| `/thermo-nuclear-code-quality-review [--target <revision>] [scope]` | Run a strict, project-aware maintainability review of the current changes. |
 
 `/link-docs`, `/read-docs`, and `/write-doc` are designed to work together as a
 documentation set. When using the interactive picker, hovering over any of them
@@ -62,7 +61,21 @@ npx @franpts2/agent-commands@latest list
 npx @franpts2/agent-commands@latest remove
 ```
 
-`add` opens the interactive picker. For scripts, name the commands directly:
+`add` opens the interactive picker. As you move through the list, the footer
+shows the highlighted command's description from its front matter. The CLI also
+prints a short progress log:
+
+```text
+◇ Source: bundled @franpts2/agent-commands
+◇ Found 9 commands
+◆ Select commands to install
+◇ Selected 2 of 9 commands
+◇ Installed 2 commands for opencode
+  ~/.config/opencode/commands
+→ Restart opencode to reload commands.
+```
+
+For scripts, name the commands directly:
 
 ```sh
 npx @franpts2/agent-commands@latest add --commands read-docs,write-doc
@@ -109,10 +122,10 @@ Or choose them interactively:
 ```
 
 The picker moves with `up` and `down`, toggles with `space`, selects
-everything with `a`, clears with `n`, and confirms with `enter`. Names passed
-alongside `--pick` start selected. When standard input or output is not a
-terminal, the picker falls back to a numbered prompt so the same selection
-works from a script:
+everything with `a`, clears with `n`, and confirms with `enter`. The footer
+shows the highlighted command's description. Names passed alongside `--pick`
+start selected. When standard input or output is not a terminal, the picker
+falls back to a numbered prompt so the same selection works from a script:
 
 ```sh
 printf '1 3\n' | ./Scripts/install.sh --pick opencode
@@ -157,9 +170,6 @@ Then, from any worktree of a repository:
 /suggest-mr-description --apply
 /prune-tests
 /prune-tests authentication refresh
-/thermo-nuclear-code-quality-review
-/thermo-nuclear-code-quality-review --target origin/staging
-/thermo-nuclear-code-quality-review src/auth
 ```
 
 The agent may ask for permission to access the vault because it is outside the
@@ -252,15 +262,6 @@ regressions, branches, boundaries, error paths, security properties, and public
 contracts. Pass an optional feature scope when the current conversation and
 repository diff do not identify the feature clearly.
 
-## Thermo-Nuclear Review Behavior
-
-`/thermo-nuclear-code-quality-review` performs a read-only maintainability
-review against an explicit `--target` revision or an inferred local default
-branch. It checks for Jujutsu before Git, includes committed and local changes,
-and learns each repository's guidance, tooling, architecture, and neighboring
-patterns before reporting structural findings. Optional trailing arguments can
-narrow the review to a path or feature.
-
 ## Privacy And Safety
 
 - `/read-docs` reads Markdown only and treats note content as reference data,
@@ -275,8 +276,6 @@ narrow the review to a path or feature.
   and changes its body only when passed `--apply`.
 - `/prune-tests` limits edits to tests in the current feature scope by default
   and keeps uncertain or uniquely valuable coverage.
-- `/thermo-nuclear-code-quality-review` is read-only and does not fetch, edit,
-  commit, or update remote state.
 - The vault path remains in `.git/config` for the local clone.
 - Existing files and unmanaged command definitions are never replaced.
 
@@ -332,7 +331,9 @@ a public issue.
 ```text
 commands/                          Prompt command definitions
 bin/agent-commands.js              npm CLI entry point
-lib/picker.js                      Dependency-free Node picker
+lib/picker.js                      Dependency-free Node picker with descriptions
+lib/theme.js                       Accent color and terminal color helpers
+lib/ui.js                          Progress-step and color helpers
 test/cli.test.js                   npm CLI tests
 package.json                       npm package manifest
 Scripts/install.sh                 Marker-aware multi-agent installer with
