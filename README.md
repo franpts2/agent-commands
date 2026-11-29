@@ -25,6 +25,7 @@ The command files instruct the selected coding agent how to behave. Safety const
 | `/write-doc [kind] [title]` | Create a new note under `_Agent Inbox`. |
 | `/amend-push` | Stage all changes, amend the current commit without adding co-authors, and push safely. |
 | `/make-commits [constraints]` | Create incremental conventional commits for this session's changes. |
+| `/plan-commits <task>` | Plan an issue or task as a series of small conventional commits and build it one step at a time. |
 | `/suggest-mr-description [concise] [--apply]` | Draft a description for the current branch's MR/PR, optionally applying it. |
 | `/prune-tests [feature scope]` | Remove redundant or unnecessary tests from the current feature without weakening meaningful coverage. |
 | `/thermo-nuclear-code-quality-review [--target <revision>] [scope]` | Run a strict, project-aware maintainability review of the current changes. |
@@ -70,6 +71,10 @@ Then, from any worktree of a repository:
 /amend-push
 /make-commits
 /make-commits src/auth
+/plan-commits add dark mode toggle to settings page
+/plan-commits start
+/plan-commits next
+/plan-commits status
 /suggest-mr-description
 /suggest-mr-description concise
 /suggest-mr-description --apply
@@ -131,6 +136,25 @@ no body, description, footers, or co-author trailer. The agent uses a scope only
 when the repository's recent history uses scopes consistently, and otherwise
 omits it. The command creates local commits only: it never pushes, fetches, tags,
 amends existing commits, or bypasses Git hooks.
+
+## Plan-Commits Behavior
+
+`/plan-commits <task>` breaks an issue or task into a series of small,
+meaningful conventional commits and then implements them one at a time on
+request. The agent first analyzes the repository and the task, then returns a
+numbered plan with a conventional commit message and a one-sentence goal for
+each step. It does not implement anything in the planning response.
+
+To begin building, run `/plan-commits start`. The agent implements the first
+commit, runs the relevant project checks, and returns a short overview together
+with the exact commit message to use. The user stages and commits the changes
+manually off-chat. To continue, run `/plan-commits next`; the agent implements
+the next planned commit in the same way. `/plan-commits status` reprints the
+plan and the current step.
+
+The agent never runs Git commands during implementation: it does not stage,
+commit, amend, rebase, merge, push, branch, or change remote state. Each step
+should leave the working tree ready for the user to commit.
 
 ## MR/PR Description Behavior
 
