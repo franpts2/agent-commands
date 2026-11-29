@@ -5,19 +5,22 @@ Thanks for improving Agent Docs Commands.
 ## Requirements
 
 - A POSIX `sh` and Git.
+- Node.js 18 or newer for the npm CLI.
 - At least one supported agent, OpenCode, Claude Code, or Codex, for manual
   testing.
-- No third-party dependencies. Do not add a package manager, build step, or
-  runtime dependency for the prompts or shell scripts.
+- No third-party runtime dependencies. The prompts and shell scripts stay
+  dependency-free, and the npm CLI uses Node.js built-ins only. Do not add a
+  build step or a package dependency without discussion.
 
 ## Development
 
 1. Fork and clone the repository.
 2. Create a topic branch.
 3. Make the change and update the tests and documentation that describe it.
-4. Run `./Scripts/test.sh`.
-5. If you changed the installer, run `./Scripts/install.sh --pick` in a
-   terminal and check that the picker restores the terminal afterwards.
+4. Run `./Scripts/test.sh` and `npm test`.
+5. If you changed either picker, run `./Scripts/install.sh --pick` and
+   `npx --no-install . add` in a terminal and check that each restores the
+   terminal afterwards.
 6. Open a pull request using the template.
 
 ## Changing a command
@@ -31,8 +34,8 @@ Thanks for improving Agent Docs Commands.
   receives the raw arguments.
 - Update the README command table, behavior section, and examples.
 - Add the file name to the command lists in `Scripts/test.sh` and
-  `Scripts/uninstall.sh`. `Scripts/install.sh` discovers new files
-  automatically.
+  `Scripts/uninstall.sh`. `Scripts/install.sh` and the npm package discover
+  files in `commands/` automatically.
 - Add `grep` assertions to `Scripts/test.sh` for safety-critical instructions.
 - Keep prompts platform-neutral. Do not assume a hosting provider or CLI unless
   the command explicitly requires it.
@@ -47,6 +50,8 @@ uninstaller in the same pull request and call it out in the description.
 ## Style
 
 - Shell scripts use POSIX `sh`, `set -eu`, quoted variables, and no bashisms.
+- Node code is CommonJS, uses built-in modules only, and keeps the same
+  marker-aware behavior as the shell scripts.
 - Markdown wraps near 80 columns and uses the present tense.
 - Explain behavior and its limits rather than promising guarantees.
 - Commit messages use a short conventional subject, one coherent change per
@@ -57,8 +62,21 @@ uninstaller in the same pull request and call it out in the description.
 
 - Explain what changed and why.
 - List the commands and agents you tested manually.
-- Confirm `./Scripts/test.sh` passes locally and CI is green.
+- Confirm `./Scripts/test.sh` and `npm test` pass locally and CI is green.
 - Call out compatibility changes, especially renamed or removed commands.
+
+## Publishing the npm package
+
+1. Update the version in `package.json`.
+2. Run `./Scripts/test.sh` and `npm test`.
+3. Run `npm pack --dry-run` and confirm the tarball contains `bin/`, `lib/`,
+   `commands/`, `README.md`, and `LICENSE`.
+4. Run `npm publish`.
+5. Tag the release in Git.
+
+The package is scoped to `@franpts2` and sets `publishConfig.access` to
+`public`, so plain `npm publish` works. Without that setting, the first publish
+of a scoped package needs `npm publish --access public`.
 
 ## Security
 

@@ -15,7 +15,7 @@ Dependency-free prompt commands for documentation and development workflows in O
 
 ## About
 
-Agent Commands is a dependency-free collection of prompt commands for repository documentation and development workflows. It installs Markdown definitions for OpenCode, Claude Code, and Codex; there is no MCP server, daemon, package dependency, or network service.
+Agent Commands is a dependency-free collection of prompt commands for repository documentation and development workflows. It installs Markdown definitions for OpenCode, Claude Code, and Codex; there is no MCP server, daemon, third-party package dependency, or network service. The optional npm CLI uses only Node.js built-ins.
 
 The command files instruct the selected coding agent how to behave. Safety constraints inside prompts are not an operating-system sandbox and still depend on the agent honoring those instructions.
 
@@ -43,7 +43,43 @@ all linked worktrees of that clone.
 
 ## Install
 
-Requirements: Git, a POSIX shell, and at least one supported coding agent. `gh` or `glab` is required only when using `/suggest-mr-description` with a hosted pull or merge request. The scripts target POSIX `sh`; CI runs on Linux, and macOS and Windows through WSL or Git Bash use the same commands.
+Requirements: at least one supported coding agent, plus either Node.js 18 or
+newer for the npm CLI or Git and a POSIX shell for the script installer. Git is
+also required when the npm CLI installs commands from a remote source. `gh` or
+`glab` is required only when using `/suggest-mr-description` with a hosted pull
+or merge request. The scripts target POSIX `sh`; CI runs on Linux, and macOS
+and Windows through WSL or Git Bash use the same commands.
+
+### npm / npx
+
+No clone is required:
+
+```sh
+npx @franpts2/agent-commands@latest add
+npx @franpts2/agent-commands@latest add --agent claude
+npx @franpts2/agent-commands@latest add --all
+npx @franpts2/agent-commands@latest list
+npx @franpts2/agent-commands@latest remove
+```
+
+`add` opens the interactive picker. For scripts, name the commands directly:
+
+```sh
+npx @franpts2/agent-commands@latest add --commands read-docs,write-doc
+npx @franpts2/agent-commands@latest add --agent claude --all
+```
+
+Install from another compatible repository by passing a source:
+
+```sh
+npx @franpts2/agent-commands@latest add franpts2/agent-docs-commands
+```
+
+The package bundles the command definitions and uses only Node.js built-ins, so
+there is nothing to install beyond the Node runtime. When `add` runs without a
+terminal, pass `--commands` or `--all` instead of relying on the picker.
+
+### Shell script
 
 OpenCode is the default target:
 
@@ -88,8 +124,8 @@ List the available command names:
 ./Scripts/install.sh --list
 ```
 
-With no command names and no `--pick`, every command is installed for the
-default agent.
+With the shell installer, no command names and no `--pick` install every
+command for the default agent.
 
 Installed locations:
 
@@ -246,6 +282,15 @@ narrow the review to a path or feature.
 
 ## Uninstall
 
+With the npm CLI:
+
+```sh
+npx @franpts2/agent-commands@latest remove
+npx @franpts2/agent-commands@latest remove --commands read-docs
+```
+
+With the shell installer:
+
 ```sh
 ./Scripts/uninstall.sh opencode claude codex
 ./Scripts/uninstall.sh opencode read-docs
@@ -258,14 +303,16 @@ remove only those.
 
 ## Development
 
-Run the self-contained test suite:
+Run both test suites:
 
 ```sh
 ./Scripts/test.sh
+npm test
 ```
 
-Tests use temporary home, repository, worktree, and vault directories and do
-not modify live agent configuration.
+The shell tests use temporary home, repository, worktree, and vault directories
+and do not modify live agent configuration. The npm tests use temporary
+directories for the same reason.
 
 ## Contributing
 
@@ -284,6 +331,10 @@ a public issue.
 
 ```text
 commands/                          Prompt command definitions
+bin/agent-commands.js              npm CLI entry point
+lib/picker.js                      Dependency-free Node picker
+test/cli.test.js                   npm CLI tests
+package.json                       npm package manifest
 Scripts/install.sh                 Marker-aware multi-agent installer with
                                    selective and interactive command choice
 Scripts/uninstall.sh               Managed command removal

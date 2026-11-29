@@ -1,0 +1,43 @@
+{
+  "name": "@franpts2/agent-commands",
+  "version": "0.1.0",
+  "description": "Install prompt commands for OpenCode, Claude Code, and Codex.",
+  "license": "MIT",
+  "author": "franpts2",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/franpts2/agent-docs-commands.git"
+  },
+  "bugs": {
+    "url": "https://github.com/franpts2/agent-docs-commands/issues"
+  },
+  "homepage": "https://github.com/franpts2/agent-docs-commands#readme",
+  "bin": {
+    "agent-commands": "bin/agent-commands.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "commands",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "opencode",
+    "claude-code",
+    "codex",
+    "prompts",
+    "commands",
+    "agents"
+  ]
+}
