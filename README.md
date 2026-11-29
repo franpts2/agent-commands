@@ -85,7 +85,7 @@ npx @franpts2/agent-commands@latest add --agent claude --all
 Install from another compatible repository by passing a source:
 
 ```sh
-npx @franpts2/agent-commands@latest add franpts2/agent-docs-commands
+npx @franpts2/agent-commands@latest add franpts2/agent-commands
 ```
 
 The package bundles the command definitions and uses only Node.js built-ins, so

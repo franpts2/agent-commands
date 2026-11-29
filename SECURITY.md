@@ -32,7 +32,7 @@ Review agent actions and diffs before running `/amend-push` or
 Do not open a public issue for a vulnerability. Use GitHub's private
 vulnerability reporting:
 
-https://github.com/franpts2/agent-docs-commands/security/advisories/new
+https://github.com/franpts2/agent-commands/security/advisories/new
 
 Include the affected command or script, the agent and version, reproduction
 steps, and impact. You can expect an initial response within 7 days. Confirmed

@@ -42,7 +42,7 @@ Examples:
   npx ${PACKAGE_NAME}@latest add
   npx ${PACKAGE_NAME}@latest add --agent claude --all
   npx ${PACKAGE_NAME}@latest add --commands read-docs,write-doc
-  npx ${PACKAGE_NAME}@latest add franpts2/agent-docs-commands
+  npx ${PACKAGE_NAME}@latest add franpts2/agent-commands
   npx ${PACKAGE_NAME}@latest remove --agent opencode
 `);
 }

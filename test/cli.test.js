@@ -97,9 +97,9 @@ test('parseArgs reads add options', () => {
 });
 
 test('parseArgs reads a source and the picker flag', () => {
-    const args = parseArgs(['add', 'franpts2/agent-docs-commands', '--pick']);
+    const args = parseArgs(['add', 'franpts2/agent-commands', '--pick']);
 
-    assert.equal(args.source, 'franpts2/agent-docs-commands');
+    assert.equal(args.source, 'franpts2/agent-commands');
     assert.equal(args.pick, true);
 });
 
