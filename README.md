@@ -1,18 +1,21 @@
-# Agent Docs Commands - Prompt Workflows for Coding Agents
+# Agent Commands
 
-[![Test](https://github.com/franpts2/agent-docs-commands/actions/workflows/test.yml/badge.svg)](https://github.com/franpts2/agent-docs-commands/actions/workflows/test.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+Dependency-free prompt commands for documentation and development workflows in OpenCode, Claude Code, and Codex.
 
-<div align="left">
-    <img src="https://img.shields.io/badge/OpenCode-111827?style=for-the-badge" alt="OpenCode"/>
-    <img src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=anthropic&logoColor=white" alt="Claude Code"/>
-    <img src="https://img.shields.io/badge/Codex-000000?style=for-the-badge&logo=openai&logoColor=white" alt="Codex"/>
-    <img src="https://img.shields.io/badge/Shell-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white" alt="Shell"/>
-</div>
+<p align="left">
+  <a href="https://github.com/franpts2/agent-commands/actions/workflows/test.yml"><img src="https://github.com/franpts2/agent-commands/actions/workflows/test.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-green?style=flat-square" alt="MIT license"></a>
+</p>
+
+<p align="left">
+  <img src="https://img.shields.io/badge/Shell_Script-121011?style=for-the-badge&logo=gnu-bash&logoColor=white" alt="Shell Script">
+  <img src="https://img.shields.io/badge/Markdown-000000?style=for-the-badge&logo=markdown&logoColor=white" alt="Markdown">
+  <img src="https://img.shields.io/badge/GIT-E44C30?style=for-the-badge&logo=git&logoColor=white" alt="Git">
+</p>
 
 ## About
 
-Agent Docs Commands is a dependency-free collection of prompt commands for repository documentation and development workflows. It installs Markdown definitions for OpenCode, Claude Code, and Codex; there is no MCP server, daemon, package dependency, or network service.
+Agent Commands is a dependency-free collection of prompt commands for repository documentation and development workflows. It installs Markdown definitions for OpenCode, Claude Code, and Codex; there is no MCP server, daemon, package dependency, or network service.
 
 The command files instruct the selected coding agent how to behave. Safety constraints inside prompts are not an operating-system sandbox and still depend on the agent honoring those instructions.
 
@@ -253,3 +256,7 @@ SECURITY.md                        Security policy and reporting
 ## License
 
 [MIT](LICENSE)
+
+---
+
+_Agent Commands — prompts that keep a repository honest._
