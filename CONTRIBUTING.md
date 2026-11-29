@@ -16,7 +16,9 @@ Thanks for improving Agent Docs Commands.
 2. Create a topic branch.
 3. Make the change and update the tests and documentation that describe it.
 4. Run `./Scripts/test.sh`.
-5. Open a pull request using the template.
+5. If you changed the installer, run `./Scripts/install.sh --pick` in a
+   terminal and check that the picker restores the terminal afterwards.
+6. Open a pull request using the template.
 
 ## Changing a command
 
@@ -29,7 +31,8 @@ Thanks for improving Agent Docs Commands.
   receives the raw arguments.
 - Update the README command table, behavior section, and examples.
 - Add the file name to the command lists in `Scripts/test.sh` and
-  `Scripts/uninstall.sh`.
+  `Scripts/uninstall.sh`. `Scripts/install.sh` discovers new files
+  automatically.
 - Add `grep` assertions to `Scripts/test.sh` for safety-critical instructions.
 - Keep prompts platform-neutral. Do not assume a hosting provider or CLI unless
   the command explicitly requires it.

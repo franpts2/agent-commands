@@ -110,6 +110,107 @@ if HOME="$HOME_DIR" XDG_CONFIG_HOME="$XDG_DIR" \
 fi
 grep -Fxq -- 'user-owned command' "$XDG_DIR/opencode/commands/link-docs.md"
 
+ALL_COMMANDS='amend-push link-docs make-commits plan-commits prune-tests read-docs suggest-mr-description thermo-nuclear-code-quality-review write-doc'
+
+# The available command list matches the command files.
+LIST_HOME="$TEMP_ROOT/list-home"
+mkdir -p -- "$LIST_HOME"
+HOME="$LIST_HOME" XDG_CONFIG_HOME="$LIST_HOME/config" \
+    "$ROOT/Scripts/install.sh" --list > "$TEMP_ROOT/commands.txt"
+for name in $ALL_COMMANDS; do
+    grep -Fxq -- "$name" "$TEMP_ROOT/commands.txt"
+done
+test "$(wc -l < "$TEMP_ROOT/commands.txt" | tr -d ' ')" = '9'
+
+# Named commands install only the requested files.
+SELECT_HOME="$TEMP_ROOT/select-home"
+SELECT_XDG="$TEMP_ROOT/select-config"
+mkdir -p -- "$SELECT_HOME" "$SELECT_XDG"
+HOME="$SELECT_HOME" XDG_CONFIG_HOME="$SELECT_XDG" \
+    "$ROOT/Scripts/install.sh" opencode read-docs make-commits
+test -f "$SELECT_XDG/opencode/commands/read-docs.md"
+test -f "$SELECT_XDG/opencode/commands/make-commits.md"
+test ! -e "$SELECT_XDG/opencode/commands/amend-push.md"
+test ! -e "$SELECT_XDG/opencode/commands/write-doc.md"
+
+# --commands accepts a comma-separated list and combines with agents.
+COMMANDS_HOME="$TEMP_ROOT/commands-home"
+mkdir -p -- "$COMMANDS_HOME"
+HOME="$COMMANDS_HOME" XDG_CONFIG_HOME="$COMMANDS_HOME/config" \
+    "$ROOT/Scripts/install.sh" claude --commands amend-push,prune-tests
+test -f "$COMMANDS_HOME/.claude/commands/amend-push.md"
+test -f "$COMMANDS_HOME/.claude/commands/prune-tests.md"
+test ! -e "$COMMANDS_HOME/.claude/commands/read-docs.md"
+
+# Unknown and traversal-style names are rejected before anything installs.
+UNKNOWN_HOME="$TEMP_ROOT/unknown-home"
+mkdir -p -- "$UNKNOWN_HOME"
+if HOME="$UNKNOWN_HOME" XDG_CONFIG_HOME="$UNKNOWN_HOME/config" \
+    "$ROOT/Scripts/install.sh" opencode no-such-command >/dev/null 2>&1; then
+    printf 'Installer accepted an unknown command.\n' >&2
+    exit 1
+fi
+if HOME="$UNKNOWN_HOME" XDG_CONFIG_HOME="$UNKNOWN_HOME/config" \
+    "$ROOT/Scripts/install.sh" opencode ../commands/read-docs >/dev/null 2>&1; then
+    printf 'Installer accepted a path traversal command.\n' >&2
+    exit 1
+fi
+test ! -e "$UNKNOWN_HOME/config/opencode/commands/read-docs.md"
+
+# Without a terminal, --pick reads numbers from standard input.
+PICK_HOME="$TEMP_ROOT/pick-home"
+PICK_XDG="$TEMP_ROOT/pick-config"
+mkdir -p -- "$PICK_HOME" "$PICK_XDG"
+first_command=$(HOME="$PICK_HOME" XDG_CONFIG_HOME="$PICK_XDG" \
+    "$ROOT/Scripts/install.sh" --list | sed -n '1p')
+second_command=$(HOME="$PICK_HOME" XDG_CONFIG_HOME="$PICK_XDG" \
+    "$ROOT/Scripts/install.sh" --list | sed -n '2p')
+last_command=$(HOME="$PICK_HOME" XDG_CONFIG_HOME="$PICK_XDG" \
+    "$ROOT/Scripts/install.sh" --list | tail -n 1)
+printf '1 2\n' | HOME="$PICK_HOME" XDG_CONFIG_HOME="$PICK_XDG" \
+    "$ROOT/Scripts/install.sh" --pick opencode
+test -f "$PICK_XDG/opencode/commands/$first_command.md"
+test -f "$PICK_XDG/opencode/commands/$second_command.md"
+test ! -e "$PICK_XDG/opencode/commands/$last_command.md"
+
+# An empty answer selects everything; explicit names act as a default.
+printf '\n' | HOME="$PICK_HOME" XDG_CONFIG_HOME="$PICK_XDG" \
+    "$ROOT/Scripts/install.sh" --pick opencode
+for name in $ALL_COMMANDS; do
+    test -f "$PICK_XDG/opencode/commands/$name.md"
+done
+
+PRESELECT_HOME="$TEMP_ROOT/preselect-home"
+mkdir -p -- "$PRESELECT_HOME"
+printf '\n' | HOME="$PRESELECT_HOME" XDG_CONFIG_HOME="$PRESELECT_HOME/config" \
+    "$ROOT/Scripts/install.sh" --pick opencode read-docs
+test -f "$PRESELECT_HOME/config/opencode/commands/read-docs.md"
+test ! -e "$PRESELECT_HOME/config/opencode/commands/amend-push.md"
+
+# Cancelling or selecting nothing installs nothing.
+NONE_HOME="$TEMP_ROOT/none-home"
+mkdir -p -- "$NONE_HOME"
+printf 'none\n' | HOME="$NONE_HOME" XDG_CONFIG_HOME="$NONE_HOME/config" \
+    "$ROOT/Scripts/install.sh" --pick opencode
+test ! -e "$NONE_HOME/config/opencode/commands/read-docs.md"
+
+if printf '99\n' | HOME="$NONE_HOME" XDG_CONFIG_HOME="$NONE_HOME/config" \
+    "$ROOT/Scripts/install.sh" --pick opencode >/dev/null 2>&1; then
+    printf 'Installer accepted an out-of-range selection.\n' >&2
+    exit 1
+fi
+
+# Selective uninstall removes only the named managed commands.
+HOME="$SELECT_HOME" XDG_CONFIG_HOME="$SELECT_XDG" \
+    "$ROOT/Scripts/uninstall.sh" opencode read-docs
+test ! -e "$SELECT_XDG/opencode/commands/read-docs.md"
+test -f "$SELECT_XDG/opencode/commands/make-commits.md"
+
+HOME="$COMMANDS_HOME" XDG_CONFIG_HOME="$COMMANDS_HOME/config" \
+    "$ROOT/Scripts/uninstall.sh" claude --commands amend-push
+test ! -e "$COMMANDS_HOME/.claude/commands/amend-push.md"
+test -f "$COMMANDS_HOME/.claude/commands/prune-tests.md"
+
 REPOSITORY="$TEMP_ROOT/repository"
 WORKTREE="$TEMP_ROOT/worktree"
 VAULT="$TEMP_ROOT/vault"

@@ -33,6 +33,10 @@ The command files instruct the selected coding agent how to behave. Safety const
 | `/prune-tests [feature scope]` | Remove redundant or unnecessary tests from the current feature without weakening meaningful coverage. |
 | `/thermo-nuclear-code-quality-review [--target <revision>] [scope]` | Run a strict, project-aware maintainability review of the current changes. |
 
+`/link-docs`, `/read-docs`, and `/write-doc` are designed to work together as a
+documentation set. When using the interactive picker, hovering over any of them
+shows a reminder that they are most useful installed together.
+
 The mapping is stored as `agentDocs.path` in the repository's common Git
 config. It is private to the local clone, is not committed, and is shared by
 all linked worktrees of that clone.
@@ -52,6 +56,40 @@ Install for one or more supported agents:
 ```sh
 ./Scripts/install.sh opencode claude codex
 ```
+
+Install only the commands you want by naming them after the agent:
+
+```sh
+./Scripts/install.sh opencode read-docs make-commits
+./Scripts/install.sh claude --commands amend-push,suggest-mr-description
+```
+
+Or choose them interactively:
+
+```sh
+./Scripts/install.sh --pick
+./Scripts/install.sh opencode --pick
+./Scripts/install.sh --pick read-docs write-doc
+```
+
+The picker moves with `up` and `down`, toggles with `space`, selects
+everything with `a`, clears with `n`, and confirms with `enter`. Names passed
+alongside `--pick` start selected. When standard input or output is not a
+terminal, the picker falls back to a numbered prompt so the same selection
+works from a script:
+
+```sh
+printf '1 3\n' | ./Scripts/install.sh --pick opencode
+```
+
+List the available command names:
+
+```sh
+./Scripts/install.sh --list
+```
+
+With no command names and no `--pick`, every command is installed for the
+default agent.
 
 Installed locations:
 
@@ -210,10 +248,13 @@ narrow the review to a path or feature.
 
 ```sh
 ./Scripts/uninstall.sh opencode claude codex
+./Scripts/uninstall.sh opencode read-docs
+./Scripts/uninstall.sh claude --commands amend-push,prune-tests
 ```
 
 With no arguments, the uninstaller targets OpenCode only. It removes only
-files carrying this project's ownership marker.
+files carrying this project's ownership marker. Name specific commands to
+remove only those.
 
 ## Development
 
@@ -243,7 +284,8 @@ a public issue.
 
 ```text
 commands/                          Prompt command definitions
-Scripts/install.sh                 Marker-aware multi-agent installer
+Scripts/install.sh                 Marker-aware multi-agent installer with
+                                   selective and interactive command choice
 Scripts/uninstall.sh               Managed command removal
 Scripts/test.sh                    Prompt and installer verification
 .github/workflows/test.yml         GitHub Actions test workflow
