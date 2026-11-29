@@ -413,6 +413,17 @@ function plural(count, singular, pluralForm) {
     return count === 1 ? singular : pluralForm;
 }
 
+function printReloadHint(agents, verb) {
+    if (agents.includes('opencode')) {
+        info('OpenCode reloads commands automatically.');
+    }
+
+    const others = agents.filter((agent) => agent !== 'opencode');
+    if (others.length > 0) {
+        info(`Restart ${others.join(', ')} to ${verb} commands.`);
+    }
+}
+
 async function runAdd(args) {
     const agents = resolveAgents(args.agents);
     const tempDirs = [];
@@ -492,7 +503,7 @@ async function runAdd(args) {
             return 1;
         }
         if (result.installed > 0) {
-            info(`Restart ${agents.join(', ')} to reload commands.`);
+            printReloadHint(agents, 'reload');
         }
 
         return 0;
@@ -560,7 +571,7 @@ async function runRemove(args) {
         }
     }
     if (result.removed > 0) {
-        info(`Restart ${agents.join(', ')} to drop the removed commands.`);
+        printReloadHint(agents, 'drop the removed');
     }
 
     return 0;

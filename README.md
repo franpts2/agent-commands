@@ -72,7 +72,7 @@ prints a short progress log:
 ◇ Selected 2 of 9 commands
 ◇ Installed 2 commands for opencode
   ~/.config/opencode/commands
-→ Restart opencode to reload commands.
+→ OpenCode reloads commands automatically.
 ```
 
 For scripts, name the commands directly:
@@ -150,7 +150,8 @@ Installed locations:
 
 OpenCode honors `${XDG_CONFIG_HOME}/opencode/commands` when `XDG_CONFIG_HOME` is set.
 
-Restart the agent after installation so it reloads the command files.
+OpenCode reloads command files automatically. Restart Claude Code or Codex if
+they do not pick up the new files.
 
 Then, from any worktree of a repository:
 
