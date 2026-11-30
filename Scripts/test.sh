@@ -70,6 +70,17 @@ grep -Fq -- 'glab mr update --description' "$ROOT/commands/suggest-mr-descriptio
 grep -Fq -- 'added or modified tests' "$ROOT/commands/prune-tests.md"
 grep -Fq -- 'Do not remove tests merely to reduce test count' "$ROOT/commands/prune-tests.md"
 grep -Fq -- 'If no tests are safely removable' "$ROOT/commands/prune-tests.md"
+grep -Fq -- 'GitHub only' "$ROOT/commands/review-pr.md"
+grep -Fq -- '`REQUEST_CHANGES`' "$ROOT/commands/review-pr.md"
+grep -Fq -- 'own pull request' "$ROOT/commands/review-pr.md"
+grep -Fq -- 'must not change the PR' "$ROOT/commands/review-pr.md"
+grep -Fq -- 'Do not submit a review' "$ROOT/commands/review-pr.md"
+grep -Fq -- 'git-common-dir' "$ROOT/commands/review-pr.md"
+grep -Fq -- 'commit_id' "$ROOT/commands/review-pr.md"
+grep -Fq -- 'start_line' "$ROOT/commands/review-pr.md"
+grep -Fq -- 'gh pr diff' "$ROOT/commands/review-pr.md"
+grep -Fq -- 'gh api -X POST' "$ROOT/commands/review-pr.md"
+grep -Fq -- '--input' "$ROOT/commands/review-pr.md"
 
 HOME="$HOME_DIR" XDG_CONFIG_HOME="$XDG_DIR" \
     "$ROOT/Scripts/install.sh" opencode claude codex
@@ -80,7 +91,7 @@ for installed_dir in \
     "$XDG_DIR/opencode/commands" \
     "$HOME_DIR/.claude/commands" \
     "$HOME_DIR/.codex/prompts"; do
-    for name in amend-push link-docs make-commits plan-commits prune-tests read-docs suggest-mr-description write-doc; do
+    for name in amend-push link-docs make-commits plan-commits prune-tests read-docs review-pr suggest-mr-description write-doc; do
         cmp -s -- "$ROOT/commands/$name.md" "$installed_dir/$name.md"
     done
 done
@@ -92,7 +103,7 @@ for installed_dir in \
     "$XDG_DIR/opencode/commands" \
     "$HOME_DIR/.claude/commands" \
     "$HOME_DIR/.codex/prompts"; do
-    for name in amend-push link-docs make-commits plan-commits prune-tests read-docs suggest-mr-description write-doc; do
+    for name in amend-push link-docs make-commits plan-commits prune-tests read-docs review-pr suggest-mr-description write-doc; do
         test ! -e "$installed_dir/$name.md"
     done
 done
@@ -106,7 +117,7 @@ if HOME="$HOME_DIR" XDG_CONFIG_HOME="$XDG_DIR" \
 fi
 grep -Fxq -- 'user-owned command' "$XDG_DIR/opencode/commands/link-docs.md"
 
-ALL_COMMANDS='amend-push link-docs make-commits plan-commits prune-tests read-docs suggest-mr-description write-doc'
+ALL_COMMANDS='amend-push link-docs make-commits plan-commits prune-tests read-docs review-pr suggest-mr-description write-doc'
 
 # The available command list matches the command files.
 LIST_HOME="$TEMP_ROOT/list-home"
@@ -116,7 +127,7 @@ HOME="$LIST_HOME" XDG_CONFIG_HOME="$LIST_HOME/config" \
 for name in $ALL_COMMANDS; do
     grep -Fxq -- "$name" "$TEMP_ROOT/commands.txt"
 done
-test "$(wc -l < "$TEMP_ROOT/commands.txt" | tr -d ' ')" = '8'
+test "$(wc -l < "$TEMP_ROOT/commands.txt" | tr -d ' ')" = '9'
 
 # Named commands install only the requested files.
 SELECT_HOME="$TEMP_ROOT/select-home"

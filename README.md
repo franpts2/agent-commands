@@ -30,6 +30,7 @@ The command files instruct the selected coding agent how to behave. Safety const
 | `/make-commits [constraints]` | Create incremental conventional commits for this session's changes. |
 | `/plan-commits <task>` | Plan an issue or task as a series of small conventional commits and build it one step at a time. |
 | `/suggest-mr-description [concise] [--apply]` | Draft a description for the current branch's MR/PR, optionally applying it. |
+| `/review-pr <propose\|re-review\|show\|submit\|discard> [target]` | Review a GitHub pull request, show the exact review for approval, then publish it. |
 | `/prune-tests [feature scope]` | Remove redundant or unnecessary tests from the current feature without weakening meaningful coverage. |
 
 `/link-docs`, `/read-docs`, and `/write-doc` are designed to work together as a
@@ -46,8 +47,9 @@ Requirements: at least one supported coding agent, plus either Node.js 18 or
 newer for the npm CLI or Git and a POSIX shell for the script installer. Git is
 also required when the npm CLI installs commands from a remote source. `gh` or
 `glab` is required only when using `/suggest-mr-description` with a hosted pull
-or merge request. The scripts target POSIX `sh`; CI runs on Linux, and macOS
-and Windows through WSL or Git Bash use the same commands.
+or merge request, and `gh` is also required for `/review-pr`, which reviews
+GitHub pull requests only. The scripts target POSIX `sh`; CI runs on Linux, and
+macOS and Windows through WSL or Git Bash use the same commands.
 
 ### npm / npx
 
@@ -169,6 +171,12 @@ Then, from any worktree of a repository:
 /suggest-mr-description
 /suggest-mr-description concise
 /suggest-mr-description --apply
+/review-pr propose
+/review-pr propose 1034
+/review-pr re-review 1034
+/review-pr show
+/review-pr submit
+/review-pr discard
 /prune-tests
 /prune-tests authentication refresh
 ```
@@ -254,6 +262,24 @@ Pass `concise` for shorter, more straightforward sections; it can be combined
 with `--apply`. The command supports GitLab through `glab` and GitHub through
 `gh`.
 
+## PR Review Behavior
+
+`/review-pr propose` reviews a GitHub pull request and prepares an overall
+comment plus one inline comment per finding, anchored to files and lines in the
+diff. It prints the exact review it would publish — the overall body, every
+comment, and the review event — and waits for approval. It never changes the
+remote until the user approves, and an approval in the conversation continues
+directly with the submit flow.
+
+Use `/review-pr re-review` after new commits to check the previous review's
+findings against the current head before drafting again, `/review-pr show` to
+reprint a saved draft, and `/review-pr discard` to delete it. `/review-pr
+submit` publishes an approved draft after confirming the PR head has not moved
+and every comment still anchors to a line in the diff. The draft lives inside
+the clone's `.git` directory, so it is never committed. `REQUEST_CHANGES` is
+the default when the review has blocking findings, `APPROVE` when it has none,
+and `COMMENT` for notes or for the user's own PR.
+
 ## Test Pruning Behavior
 
 `/prune-tests` reviews tests added or modified for the current feature and
@@ -275,6 +301,9 @@ repository diff do not identify the feature clearly.
   current session's changes and never pushes or changes remote state.
 - `/suggest-mr-description` reads the current MR/PR from its hosting provider
   and changes its body only when passed `--apply`.
+- `/review-pr propose`, `re-review`, `show`, and `discard` write only a local
+  draft under `.git` and change no remote state. `/review-pr submit` posts the
+  approved review and never merges, labels, or edits the PR.
 - `/prune-tests` limits edits to tests in the current feature scope by default
   and keeps uncertain or uniquely valuable coverage.
 - The vault path remains in `.git/config` for the local clone.
