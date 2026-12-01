@@ -22,14 +22,19 @@ Recognized modes:
 - `/plan-commits start` — implement the first planned commit.
 - `/plan-commits next` — implement the next planned commit.
 - `/plan-commits status` — show the current plan, the last completed step, and
-  the next pending step.
+  the next pending step. End with a one-line pointer to `/plan-commits show`
+  for the full numbered list.
+- `/plan-commits show` — re-display the full plan as a compact numbered list,
+  one line per commit: the conventional commit message and a short one-sentence
+  goal. Omit files, areas, and check commands.
 
 Follow these rules:
 
 1. Maintain the plan and the current step in your working memory across turns.
-   If the user invokes `start` or `next` and you cannot locate a plan in the
-   recent conversation, ask them to run `/plan-commits <task>` first. If all
-   steps are already done, report that and stop.
+   If the user invokes `start`, `next`, `status`, or `show` and you cannot
+   locate a plan in the recent conversation, ask them to run
+   `/plan-commits <task>` first. If all steps are already done and the user asks
+   for `start` or `next`, report that and stop.
 
 2. When creating the plan, first understand the repository: read `AGENTS.md`,
    `README.md`, contribution guidance, recent commit history (`git log --oneline
@@ -41,7 +46,9 @@ Follow these rules:
    - the files or areas expected to change;
    - any tests, lint, or type checks that should pass before moving on.
    Keep commits small and coherent, ordered so each builds on the previous one.
-   Do not implement anything while producing the plan.
+   Do not implement anything while producing the plan. When the user later runs
+   `show`, render the same plan in compact form: a numbered list with one line
+   per commit and no files or checks.
 
 3. When implementing a step (`start` or `next`):
    - Make only the changes defined for that commit.

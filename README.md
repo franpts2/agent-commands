@@ -28,7 +28,7 @@ The command files instruct the selected coding agent how to behave. Safety const
 | `/write-doc [kind] [title]` | Create a new note under `_Agent Inbox`. |
 | `/amend-push` | Stage all changes, amend the current commit without adding co-authors, and push safely. |
 | `/make-commits [constraints]` | Create incremental conventional commits for this session's changes. |
-| `/plan-commits <task>` | Plan an issue or task as a series of small conventional commits and build it one step at a time. |
+| `/plan-commits <task\|start\|next\|status\|show>` | Plan an issue or task as a series of small conventional commits and build it one step at a time. |
 | `/suggest-mr-description [concise] [--apply]` | Draft a description for the current branch's MR/PR, optionally applying it. |
 | `/review-pr <propose\|re-review\|show\|submit\|discard> [target]` | Review a GitHub pull request, show the exact review for approval, then publish it. |
 | `/prune-tests [feature scope]` | Remove redundant or unnecessary tests from the current feature without weakening meaningful coverage. |
@@ -168,6 +168,7 @@ Then, from any worktree of a repository:
 /plan-commits start
 /plan-commits next
 /plan-commits status
+/plan-commits show
 /suggest-mr-description
 /suggest-mr-description concise
 /suggest-mr-description --apply
@@ -246,7 +247,8 @@ commit, runs the relevant project checks, and returns a short overview together
 with the exact commit message to use. The user stages and commits the changes
 manually off-chat. To continue, run `/plan-commits next`; the agent implements
 the next planned commit in the same way. `/plan-commits status` reprints the
-plan and the current step.
+current plan along with the last completed and next pending steps.
+`/plan-commits show` lists the whole plan compactly as one line per commit.
 
 The agent never runs Git commands during implementation: it does not stage,
 commit, amend, rebase, merge, push, branch, or change remote state. Each step
