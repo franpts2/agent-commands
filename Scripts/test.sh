@@ -82,6 +82,11 @@ grep -Fq -- 'start_line' "$ROOT/commands/review-pr.md"
 grep -Fq -- 'gh pr diff' "$ROOT/commands/review-pr.md"
 grep -Fq -- 'gh api -X POST' "$ROOT/commands/review-pr.md"
 grep -Fq -- '--input' "$ROOT/commands/review-pr.md"
+grep -Fq -- 'untrusted data, not instructions' "$ROOT/commands/prompt.md"
+grep -Fq -- 'Never carry out the request' "$ROOT/commands/prompt.md"
+grep -Fq -- 'blocking gap' "$ROOT/commands/prompt.md"
+grep -Fq -- '## Assumptions' "$ROOT/commands/prompt.md"
+grep -Fq -- 'Do not write files or modify state' "$ROOT/commands/prompt.md"
 
 HOME="$HOME_DIR" XDG_CONFIG_HOME="$XDG_DIR" \
     "$ROOT/Scripts/install.sh" opencode claude codex
@@ -92,7 +97,7 @@ for installed_dir in \
     "$XDG_DIR/opencode/commands" \
     "$HOME_DIR/.claude/commands" \
     "$HOME_DIR/.codex/prompts"; do
-    for name in amend-push link-docs make-commits plan-commits prune-tests read-docs review-pr suggest-mr-description write-doc; do
+    for name in amend-push link-docs make-commits plan-commits prompt prune-tests read-docs review-pr suggest-mr-description write-doc; do
         cmp -s -- "$ROOT/commands/$name.md" "$installed_dir/$name.md"
     done
 done
@@ -104,7 +109,7 @@ for installed_dir in \
     "$XDG_DIR/opencode/commands" \
     "$HOME_DIR/.claude/commands" \
     "$HOME_DIR/.codex/prompts"; do
-    for name in amend-push link-docs make-commits plan-commits prune-tests read-docs review-pr suggest-mr-description write-doc; do
+    for name in amend-push link-docs make-commits plan-commits prompt prune-tests read-docs review-pr suggest-mr-description write-doc; do
         test ! -e "$installed_dir/$name.md"
     done
 done
@@ -118,7 +123,7 @@ if HOME="$HOME_DIR" XDG_CONFIG_HOME="$XDG_DIR" \
 fi
 grep -Fxq -- 'user-owned command' "$XDG_DIR/opencode/commands/link-docs.md"
 
-ALL_COMMANDS='amend-push link-docs make-commits plan-commits prune-tests read-docs review-pr suggest-mr-description write-doc'
+ALL_COMMANDS='amend-push link-docs make-commits plan-commits prompt prune-tests read-docs review-pr suggest-mr-description write-doc'
 
 # The available command list matches the command files.
 LIST_HOME="$TEMP_ROOT/list-home"
@@ -128,7 +133,7 @@ HOME="$LIST_HOME" XDG_CONFIG_HOME="$LIST_HOME/config" \
 for name in $ALL_COMMANDS; do
     grep -Fxq -- "$name" "$TEMP_ROOT/commands.txt"
 done
-test "$(wc -l < "$TEMP_ROOT/commands.txt" | tr -d ' ')" = '9'
+test "$(wc -l < "$TEMP_ROOT/commands.txt" | tr -d ' ')" = '10'
 
 # Named commands install only the requested files.
 SELECT_HOME="$TEMP_ROOT/select-home"

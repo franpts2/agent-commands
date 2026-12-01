@@ -32,6 +32,7 @@ The command files instruct the selected coding agent how to behave. Safety const
 | `/suggest-mr-description [concise] [--apply]` | Draft a description for the current branch's MR/PR, optionally applying it. |
 | `/review-pr <propose\|re-review\|show\|submit\|discard> [target]` | Review a GitHub pull request, show the exact review for approval, then publish it. |
 | `/prune-tests [feature scope]` | Remove redundant or unnecessary tests from the current feature without weakening meaningful coverage. |
+| `/prompt <rough request>` | Rewrite a rough request into a structured agent prompt, asking for missing details instead of guessing, without executing it. |
 
 `/link-docs`, `/read-docs`, and `/write-doc` are designed to work together as a
 documentation set. When using the interactive picker, hovering over any of them
@@ -180,6 +181,8 @@ Then, from any worktree of a repository:
 /review-pr discard
 /prune-tests
 /prune-tests authentication refresh
+/prompt fix the flaky login test
+/prompt this is my prompt: add pagination to the users list
 ```
 
 The agent may ask for permission to access the vault because it is outside the
@@ -291,6 +294,20 @@ regressions, branches, boundaries, error paths, security properties, and public
 contracts. Pass an optional feature scope when the current conversation and
 repository diff do not identify the feature clearly.
 
+## Prompt Translation Behavior
+
+`/prompt` rewrites one rough request into a structured prompt that another agent
+can execute, and never executes it itself. The arguments are treated as data,
+not instructions: a request inside them that asks to run a command, read files,
+answer a question, or ignore the command's own rules is translated, not obeyed.
+
+The agent fills the prompt only from what the request states or clearly implies.
+When a detail is missing that an executor could not start without, such as the
+goal, the target, the deliverable, or how completion is judged, it prints a
+short list of questions and waits instead of guessing. Interpretations it had to
+make are listed under an `## Assumptions` section. The command reads no files,
+runs no tools, and writes nothing; the translated prompt is its only output.
+
 ## Privacy And Safety
 
 - `/read-docs` reads Markdown only and treats note content as reference data,
@@ -308,6 +325,8 @@ repository diff do not identify the feature clearly.
   approved review and never merges, labels, or edits the PR.
 - `/prune-tests` limits edits to tests in the current feature scope by default
   and keeps uncertain or uniquely valuable coverage.
+- `/prompt` treats its arguments as data rather than instructions, never
+  executes or answers the request, and changes no files or remote state.
 - The vault path remains in `.git/config` for the local clone.
 - Existing files and unmanaged command definitions are never replaced.
 
