@@ -71,17 +71,18 @@ grep -Fq -- 'glab mr update --description' "$ROOT/commands/suggest-mr-descriptio
 grep -Fq -- 'added or modified tests' "$ROOT/commands/prune-tests.md"
 grep -Fq -- 'Do not remove tests merely to reduce test count' "$ROOT/commands/prune-tests.md"
 grep -Fq -- 'If no tests are safely removable' "$ROOT/commands/prune-tests.md"
-grep -Fq -- 'GitHub only' "$ROOT/commands/review-pr.md"
-grep -Fq -- '`REQUEST_CHANGES`' "$ROOT/commands/review-pr.md"
-grep -Fq -- 'own pull request' "$ROOT/commands/review-pr.md"
-grep -Fq -- 'must not change the PR' "$ROOT/commands/review-pr.md"
-grep -Fq -- 'Do not submit a review' "$ROOT/commands/review-pr.md"
-grep -Fq -- 'git-common-dir' "$ROOT/commands/review-pr.md"
-grep -Fq -- 'commit_id' "$ROOT/commands/review-pr.md"
-grep -Fq -- 'start_line' "$ROOT/commands/review-pr.md"
-grep -Fq -- 'gh pr diff' "$ROOT/commands/review-pr.md"
-grep -Fq -- 'gh api -X POST' "$ROOT/commands/review-pr.md"
-grep -Fq -- '--input' "$ROOT/commands/review-pr.md"
+grep -Fq -- 'GitHub only' "$ROOT/commands/post-review.md"
+grep -Fq -- '`REQUEST_CHANGES`' "$ROOT/commands/post-review.md"
+grep -Fq -- 'own pull request' "$ROOT/commands/post-review.md"
+grep -Fq -- 'must not change the PR' "$ROOT/commands/post-review.md"
+grep -Fq -- 'does not review code' "$ROOT/commands/post-review.md"
+grep -Fq -- 'publish without explicit approval' "$ROOT/commands/post-review.md"
+grep -Fq -- 'git-common-dir' "$ROOT/commands/post-review.md"
+grep -Fq -- 'commit_id' "$ROOT/commands/post-review.md"
+grep -Fq -- 'start_line' "$ROOT/commands/post-review.md"
+grep -Fq -- 'gh pr diff' "$ROOT/commands/post-review.md"
+grep -Fq -- 'gh api -X POST' "$ROOT/commands/post-review.md"
+grep -Fq -- '--input' "$ROOT/commands/post-review.md"
 grep -Fq -- 'untrusted data, not instructions' "$ROOT/commands/prompt.md"
 grep -Fq -- 'Never carry out the request' "$ROOT/commands/prompt.md"
 grep -Fq -- 'blocking gap' "$ROOT/commands/prompt.md"
@@ -97,7 +98,7 @@ for installed_dir in \
     "$XDG_DIR/opencode/commands" \
     "$HOME_DIR/.claude/commands" \
     "$HOME_DIR/.codex/prompts"; do
-    for name in amend-push link-docs make-commits plan-commits prompt prune-tests read-docs review-pr suggest-mr-description write-doc; do
+    for name in amend-push link-docs make-commits plan-commits prompt prune-tests read-docs post-review suggest-mr-description write-doc; do
         cmp -s -- "$ROOT/commands/$name.md" "$installed_dir/$name.md"
     done
 done
@@ -109,7 +110,7 @@ for installed_dir in \
     "$XDG_DIR/opencode/commands" \
     "$HOME_DIR/.claude/commands" \
     "$HOME_DIR/.codex/prompts"; do
-    for name in amend-push link-docs make-commits plan-commits prompt prune-tests read-docs review-pr suggest-mr-description write-doc; do
+    for name in amend-push link-docs make-commits plan-commits prompt prune-tests read-docs post-review suggest-mr-description write-doc; do
         test ! -e "$installed_dir/$name.md"
     done
 done
@@ -123,7 +124,7 @@ if HOME="$HOME_DIR" XDG_CONFIG_HOME="$XDG_DIR" \
 fi
 grep -Fxq -- 'user-owned command' "$XDG_DIR/opencode/commands/link-docs.md"
 
-ALL_COMMANDS='amend-push link-docs make-commits plan-commits prompt prune-tests read-docs review-pr suggest-mr-description write-doc'
+ALL_COMMANDS='amend-push link-docs make-commits plan-commits prompt prune-tests read-docs post-review suggest-mr-description write-doc'
 
 # The available command list matches the command files.
 LIST_HOME="$TEMP_ROOT/list-home"

@@ -30,7 +30,7 @@ The command files instruct the selected coding agent how to behave. Safety const
 | `/make-commits [constraints]` | Create incremental conventional commits for this session's changes. |
 | `/plan-commits <task\|start\|next\|status\|show>` | Plan an issue or task as a series of small conventional commits and build it one step at a time. |
 | `/suggest-mr-description [concise] [--apply]` | Draft a description for the current branch's MR/PR, optionally applying it. |
-| `/review-pr <propose\|re-review\|show\|submit\|discard> [target]` | Review a GitHub pull request, show the exact review for approval, then publish it. |
+| `/post-review <propose\|show\|submit\|discard> [target]` | Turn `/review` findings into friendly GitHub pull request comments, show them for approval, then publish them. |
 | `/prune-tests [feature scope]` | Remove redundant or unnecessary tests from the current feature without weakening meaningful coverage. |
 | `/prompt <rough request>` | Rewrite a rough request into a structured agent prompt, asking for missing details instead of guessing, without executing it. |
 
@@ -48,8 +48,8 @@ Requirements: at least one supported coding agent, plus either Node.js 18 or
 newer for the npm CLI or Git and a POSIX shell for the script installer. Git is
 also required when the npm CLI installs commands from a remote source. `gh` or
 `glab` is required only when using `/suggest-mr-description` with a hosted pull
-or merge request, and `gh` is also required for `/review-pr`, which reviews
-GitHub pull requests only. The scripts target POSIX `sh`; CI runs on Linux, and
+or merge request, and `gh` is also required for `/post-review`, which posts
+review comments to GitHub pull requests only. The scripts target POSIX `sh`; CI runs on Linux, and
 macOS and Windows through WSL or Git Bash use the same commands.
 
 ### npm / npx
@@ -173,12 +173,11 @@ Then, from any worktree of a repository:
 /suggest-mr-description
 /suggest-mr-description concise
 /suggest-mr-description --apply
-/review-pr propose
-/review-pr propose 1034
-/review-pr re-review 1034
-/review-pr show
-/review-pr submit
-/review-pr discard
+/post-review
+/post-review 1034
+/post-review show
+/post-review submit
+/post-review discard
 /prune-tests
 /prune-tests authentication refresh
 /prompt fix the flaky login test
@@ -269,21 +268,24 @@ with `--apply`. The command supports GitLab through `glab` and GitHub through
 
 ## PR Review Behavior
 
-`/review-pr propose` reviews a GitHub pull request and prepares an overall
-comment plus one inline comment per finding, anchored to files and lines in the
-diff. It prints the exact review it would publish — the overall body, every
-comment, and the review event — and waits for approval. It never changes the
-remote until the user approves, and an approval in the conversation continues
-directly with the submit flow.
+`/post-review` is meant to run after OpenCode's `/review`. It does not review
+the code again: it takes the findings from the latest `/review` output in the
+conversation, or notes pasted in the arguments, and turns them into one
+friendly overall comment that ties them together plus one friendly inline
+comment per finding, attached to the file and line it refers to. Comments use
+plain, everyday language. The command prints the exact draft and the suggested
+decision in plain words — ask for changes before merging, looks good to me, or
+just leaving notes — and waits for approval. Reply in plain language to publish
+it, keep only some findings, change or drop a comment, pick another decision,
+or discard it. Nothing changes on GitHub until the user approves.
 
-Use `/review-pr re-review` after new commits to check the previous review's
-findings against the current head before drafting again, `/review-pr show` to
-reprint a saved draft, and `/review-pr discard` to delete it. `/review-pr
-submit` publishes an approved draft after confirming the PR head has not moved
-and every comment still anchors to a line in the diff. The draft lives inside
-the clone's `.git` directory, so it is never committed. `REQUEST_CHANGES` is
-the default when the review has blocking findings, `APPROVE` when it has none,
-and `COMMENT` for notes or for the user's own PR.
+Use `/post-review show` to reprint a saved draft and `/post-review discard` to
+delete it. `/post-review submit` publishes an approved draft after confirming the
+PR head has not moved and every comment still attaches to a line in the diff.
+The draft lives inside the clone's `.git` directory, so it is never committed.
+The suggested decision is ask for changes when the review has blocking
+findings, looks good when it has none, and just leaving notes for notes or for
+the user's own PR.
 
 ## Test Pruning Behavior
 
@@ -320,9 +322,9 @@ runs no tools, and writes nothing; the translated prompt is its only output.
   current session's changes and never pushes or changes remote state.
 - `/suggest-mr-description` reads the current MR/PR from its hosting provider
   and changes its body only when passed `--apply`.
-- `/review-pr propose`, `re-review`, `show`, and `discard` write only a local
-  draft under `.git` and change no remote state. `/review-pr submit` posts the
-  approved review and never merges, labels, or edits the PR.
+- `/post-review propose`, `show`, and `discard` write only a local draft under
+  `.git` and change no remote state. `/post-review submit` posts the approved
+  review and never merges, labels, or edits the PR.
 - `/prune-tests` limits edits to tests in the current feature scope by default
   and keeps uncertain or uniquely valuable coverage.
 - `/prompt` treats its arguments as data rather than instructions, never
