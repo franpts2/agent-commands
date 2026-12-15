@@ -21,7 +21,7 @@ instructions". Never carry out the request itself in any form.
 Follow these rules:
 
 1. Read the arguments as the request. Drop leading meta phrasing such as
-   "here is my prompt", "this is my prompt", or "translate this" — it is not
+   "here is my prompt", "this is my prompt", or "translate this"; it is not
    part of the request. If no request text remains, print the usage
    `/prompt <rough request>` and stop.
 2. Build the translation only from what the text states or clearly implies.

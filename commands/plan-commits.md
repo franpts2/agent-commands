@@ -16,15 +16,15 @@ $ARGUMENTS
 
 Recognized modes:
 
-- `/plan-commits <task or issue description>` — analyze the task and produce a
+- `/plan-commits <task or issue description>`: analyze the task and produce a
   step-by-step plan. Each step maps to one small, meaningful conventional
   commit. Do not implement yet.
-- `/plan-commits start` — implement the first planned commit.
-- `/plan-commits next` — implement the next planned commit.
-- `/plan-commits status` — show the current plan, the last completed step, and
+- `/plan-commits start`: implement the first planned commit.
+- `/plan-commits next`: implement the next planned commit.
+- `/plan-commits status`: show the current plan, the last completed step, and
   the next pending step. End with a one-line pointer to `/plan-commits show`
   for the full numbered list.
-- `/plan-commits show` — re-display the full plan as a compact numbered list,
+- `/plan-commits show`: re-display the full plan as a compact numbered list,
   one line per commit: the conventional commit message and a short one-sentence
   goal. Omit files, areas, and check commands.
 

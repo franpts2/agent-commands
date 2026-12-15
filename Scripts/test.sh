@@ -36,6 +36,14 @@ for command_file in "$ROOT"/commands/*.md; do
     grep -Fq -- 'description:' "$command_file"
 done
 
+# Commands and documentation never use em dashes.
+EM_DASH=$(printf '\342\200\224')
+if grep -rn -- "$EM_DASH" "$ROOT/commands" "$ROOT/README.md"; then
+    printf 'Em dash found in commands or documentation.\n' >&2
+    exit 1
+fi
+grep -Fq -- 'Never use em dashes' "$ROOT/commands/post-review.md"
+
 grep -Fq -- '`status: draft`' "$ROOT/commands/write-doc.md"
 grep -Fq -- '`status: reviewed`' "$ROOT/commands/read-docs.md"
 grep -Fq -- '`explanation`' "$ROOT/commands/write-doc.md"

@@ -50,7 +50,9 @@ Follow these rules:
    jargon: say what happens, when it happens, and what could be done instead,
    using "we" and phrases like "Could we..." or "What if...". Do not mention
    commits, diffs, hunks, sides, flags, APIs, or other developer machinery in
-   the comment text. Keep each finding's point faithful to the input; do not
+   the comment text. Never use em dashes anywhere in the overall comment or
+   inline comments; use commas, colons, parentheses, or separate sentences
+   instead. Keep each finding's point faithful to the input; do not
    exaggerate or soften a real problem into a non-problem.
    The overall comment ties all the findings together: a short warm opening,
    the suggested decision in plain words, and a brief list of the findings by

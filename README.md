@@ -274,8 +274,8 @@ conversation, or notes pasted in the arguments, and turns them into one
 friendly overall comment that ties them together plus one friendly inline
 comment per finding, attached to the file and line it refers to. Comments use
 plain, everyday language. The command prints the exact draft and the suggested
-decision in plain words — ask for changes before merging, looks good to me, or
-just leaving notes — and waits for approval. Reply in plain language to publish
+decision in plain words (ask for changes before merging, looks good to me, or
+just leaving notes) and waits for approval. Reply in plain language to publish
 it, keep only some findings, change or drop a comment, pick another decision,
 or discard it. Nothing changes on GitHub until the user approves.
 
@@ -406,4 +406,4 @@ SECURITY.md                        Security policy and reporting
 
 ---
 
-_Agent Commands — prompts that keep a repository honest._
+_Agent Commands: prompts that keep a repository honest._
