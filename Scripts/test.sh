@@ -43,6 +43,7 @@ if grep -rn -- "$EM_DASH" "$ROOT/commands" "$ROOT/README.md"; then
     exit 1
 fi
 grep -Fq -- 'Never use em dashes' "$ROOT/commands/post-review.md"
+grep -Fq -- 'Start every sentence with a lowercase letter' "$ROOT/commands/post-review.md"
 
 grep -Fq -- '`status: draft`' "$ROOT/commands/write-doc.md"
 grep -Fq -- '`status: reviewed`' "$ROOT/commands/read-docs.md"
