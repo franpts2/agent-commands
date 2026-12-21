@@ -17,8 +17,8 @@ $ARGUMENTS
 Recognized modes:
 
 - `/plan-commits <task or issue description>`: analyze the task and produce a
-  step-by-step plan. Each step maps to one small, meaningful conventional
-  commit. Do not implement yet.
+  step-by-step plan. Each step maps to one minimal conventional commit that
+  still delivers one coherent, meaningful change. Do not implement yet.
 - `/plan-commits start`: implement the first planned commit.
 - `/plan-commits next`: implement the next planned commit.
 - `/plan-commits status`: show the current plan, the last completed step, and
@@ -45,13 +45,21 @@ Follow these rules:
    - the goal of the commit in one sentence;
    - the files or areas expected to change;
    - any tests, lint, or type checks that should pass before moving on.
-   Keep commits small and coherent, ordered so each builds on the previous one.
-   Do not implement anything while producing the plan. When the user later runs
+   Make each commit the smallest change that is still meaningful on its own:
+   it does one logical thing, can be reviewed and reverted in isolation, and
+   does not bundle unrelated edits, refactors, docs, or formatting. Split a
+   step whenever it mixes concerns, spans unrelated areas, or needs a large
+   diff to explain. Prefer several tiny coherent commits over one broad commit,
+   but do not split so far that a commit cannot stand alone or leaves the
+   project broken. Order commits so each builds on the previous one and the
+   project stays in a working state after each commit. Do not implement
+   anything while producing the plan. When the user later runs
    `show`, render the same plan in compact form: a numbered list with one line
    per commit and no files or checks.
 
 3. When implementing a step (`start` or `next`):
-   - Make only the changes defined for that commit.
+   - Make only the changes defined for that commit. Keep the diff limited to
+     its single logical change; leave anything for a later step out.
    - Do not run Git commands: do not stage, commit, amend, rebase, merge, push,
      branch, or change remote state. The user will commit manually.
    - Run the project's relevant checks for the changed code (for example

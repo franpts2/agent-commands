@@ -28,7 +28,7 @@ The command files instruct the selected coding agent how to behave. Safety const
 | `/write-doc [kind] [title]` | Create a new note under `_Agent Inbox`. |
 | `/amend-push` | Stage all changes, amend the current commit without adding co-authors, and push safely. |
 | `/make-commits [constraints]` | Create incremental conventional commits for this session's changes. |
-| `/plan-commits <task\|start\|next\|status\|show>` | Plan an issue or task as a series of small conventional commits and build it one step at a time. |
+| `/plan-commits <task\|start\|next\|status\|show>` | Plan an issue or task as a series of minimal, meaningful conventional commits and build it one step at a time. |
 | `/suggest-mr-description [concise] [--apply]` | Draft a description for the current branch's MR/PR, optionally applying it. |
 | `/post-review <propose\|show\|submit\|discard> [target]` | Turn `/review` findings into friendly GitHub pull request comments, show them for approval, then publish them. |
 | `/prune-tests [feature scope]` | Remove redundant or unnecessary tests from the current feature without weakening meaningful coverage. |
@@ -238,9 +238,9 @@ amends existing commits, or bypasses Git hooks.
 
 ## Plan-Commits Behavior
 
-`/plan-commits <task>` breaks an issue or task into a series of small,
-meaningful conventional commits and then implements them one at a time on
-request. The agent first analyzes the repository and the task, then returns a
+`/plan-commits <task>` breaks an issue or task into a series of minimal
+conventional commits, each still a coherent, meaningful change, and then
+implements them one at a time on request. The agent first analyzes the repository and the task, then returns a
 numbered plan with a conventional commit message and a one-sentence goal for
 each step. It does not implement anything in the planning response.
 
